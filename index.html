@@ -9,6 +9,9 @@
   <style>
     .project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
     footer { color: var(--gray); }
+    .navbar { position: sticky; top: 0; z-index: 10; background: #f7f6f2; max-width: none; padding-inline: max(30px, calc((100% - 1180px) / 2 + 30px)); }
+    html { scroll-padding-top: 90px; }
+    @media (max-width: 700px) { .navbar { padding-inline: 20px; } }
   </style>
 </head>
 <body>
