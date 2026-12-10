@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaman Petugas</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f5f6f8;margin:0;padding:30px;color:#333}
+main{max-width:1100px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+.grow{flex:1}
+h1{margin:0 0 5px}
+button{padding:10px 16px;border:1px solid #198754;border-radius:7px;background:#198754;color:#fff;cursor:pointer;font-size:14px}
+.off{background:#fff;color:#555;border-color:#ddd}
+#logout{background:#fff;color:#dc3545;border-color:#dc3545}
+input{padding:10px;border:1px solid #ddd;border-radius:7px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px}
+.card{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 2px 8px rgba(0,0,0,.07);font-size:13px;color:#777}
+.card b{display:block;font-size:28px;color:#198754;margin-top:8px}
+.scroll{overflow-x:auto;color:#333}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px;border-bottom:1px solid #eee;text-align:left}
+th{background:#f8f8f8}
+td button{padding:8px 12px;margin-right:6px}
+.layani{background:#e31e24;border-color:#e31e24}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <div class="grow"><h1>Daftar Pengunjung</h1>Halaman Admin</div>
+    <div id="waktu"></div>
+    <button id="logout">Logout</button>
+  </div>
+  <div class="bar">
+    <button id="btnHariIni">Pengunjung Hari Ini</button>
+    <button id="btnSemua" class="off">Semua Pengunjung</button>
+  </div>
+  <div class="stats">
+    <div class="card">Total hari ini<b id="totalHariIni">-</b></div>
+    <div class="card">Menunggu<b id="menunggu">-</b></div>
+    <div class="card">Selesai<b id="selesai">-</b></div>
+    <div class="card">Total kunjungan<b id="totalKunjungan">-</b></div>
+  </div>
+  <div class="bar card" id="filter" hidden>
+    <label>Dari tanggal <input type="date" id="mulai"></label>
+    <label>Sampai tanggal <input type="date" id="akhir"></label>
+    <button id="tampil">Tampilkan</button>
+  </div>
+  <div class="card">
+    <div class="bar">
+      <input class="grow" id="cari" placeholder="🔍 Cari nama, instansi, atau keperluan...">
+      <button id="export">⬇️ Export CSV</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>No</th><th>Nama</th><th>Instansi / Asal</th><th>Nomor HP</th><th>Keperluan</th><th>Tanggal Datang</th><th>Waktu Datang</th><th>Tanggal Selesai</th><th>Waktu Selesai</th><th>Aksi</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </div>
+</main>
+<script src="local.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const run = ok => google.script.run.withSuccessHandler(ok).withFailureHandler(e => alert("Terjadi kesalahan:\n" + e.message));
+let mode = "hari", rentang = null;
+const samar = n => !n ? "-" : n.length <= 4 ? "*".repeat(n.length) : n.slice(0, 2) + "*".repeat(n.length - 4) + n.slice(-2);
+
+function tombol(teks, kelas, aksi) {
+  const b = document.createElement("button");
+  b.textContent = teks;
+  b.className = kelas;
+  b.onclick = aksi;
+  return b;
+}
+
+function panggil(p) {
+  if (!("speechSynthesis" in window)) return alert("Browser tidak mendukung fitur suara.");
+  speechSynthesis.cancel();
+  const s = new SpeechSynthesisUtterance("Silakan nomor antrian " + String(p.nomor).padStart(3, "0").split("").join(" ") + " untuk " + p.nama + " dari " + p.instansi + ". Silakan menuju meja pelayanan.");
+  s.lang = "id-ID";
+  s.rate = 0.9;
+  speechSynthesis.speak(s);
+}
+
+function tabel(data) {
+  $("rows").replaceChildren();
+  data.forEach((p, i) => {
+    const tr = $("rows").insertRow();
+    [i + 1, p.nama, p.instansi, samar(p.nomorHp), p.keperluan, p.tanggalDatang, p.waktuDatang, p.tanggalSelesai || "-", p.waktuSelesai || "-"]
+      .forEach(v => tr.insertCell().textContent = v);
+    const aksi = tr.insertCell();
+    if (p.waktuSelesai) aksi.textContent = "-";
+    else aksi.append(tombol("Layani", "layani", () => panggil(p)), tombol("Selesai", "", () => run(muat).selesaikanPengunjung(p.id)));
+  });
+  if (!data.length) {
+    const td = $("rows").insertRow().insertCell();
+    td.colSpan = 10;
+    td.textContent = "Tidak ada pengunjung.";
+  }
+  saring();
+}
+
+function saring() {
+  const k = $("cari").value.toLowerCase().trim();
+  for (const tr of $("rows").rows) tr.hidden = !tr.textContent.toLowerCase().includes(k);
+}
+
+function muat() {
+  run(s => { for (const k in s) $(k).textContent = s[k]; }).getStatistikPengunjung();
+  if (mode === "hari") run(tabel).getPengunjungHariIni();
+  else if (rentang) run(tabel).getPengunjungByTanggal(...rentang);
+  else run(tabel).getSemuaPengunjung();
+}
+
+function pilih(m) {
+  mode = m;
+  rentang = null;
+  $("filter").hidden = m === "hari";
+  $("btnHariIni").className = m === "hari" ? "" : "off";
+  $("btnSemua").className = m === "hari" ? "off" : "";
+  muat();
+}
+
+$("btnHariIni").onclick = () => pilih("hari");
+$("btnSemua").onclick = () => pilih("semua");
+$("cari").oninput = saring;
+$("tampil").onclick = () => {
+  const a = $("mulai").value, b = $("akhir").value;
+  if (!a || !b) return alert("Silakan pilih tanggal mulai dan tanggal selesai.");
+  if (a > b) return alert("Tanggal mulai tidak boleh lebih besar dari tanggal selesai.");
+  rentang = [a, b];
+  muat();
+};
+
+$("export").onclick = () => {
+  const password = prompt("Masukkan password untuk export data:");
+  if (password === null) return;
+  run(benar => {
+    if (!benar) return alert("Password salah. Export dibatalkan.");
+    const data = [...$("rows").rows].filter(r => !r.hidden && r.cells.length === 10)
+      .map(r => [...r.cells].slice(0, 9).map(c => c.textContent));
+    if (!data.length) return alert("Tidak ada data untuk diekspor.");
+    data.unshift([...document.querySelectorAll("th")].slice(0, 9).map(c => c.textContent));
+    const csv = data.map(r => r.map(c => '"' + c.replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"').join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv"}));
+    a.download = "Data_Pengunjung_" + new Date().toLocaleDateString("en-CA") + ".csv";
+    a.click();
+  }).verifikasiPasswordExport(password);
+};
+
+$("logout").onclick = () => {
+  if (confirm("Apakah Anda yakin ingin logout?")) run(() => location.href = "login.html").logoutAdmin();
+};
+
+const jam = () => $("waktu").textContent = new Date().toLocaleString("id-ID", {dateStyle: "full", timeStyle: "medium"}) + " WIB";
+setInterval(jam, 1000);
+jam();
+window.addEventListener("storage", muat);
+muat();
+</script>
+</body>
+</html>

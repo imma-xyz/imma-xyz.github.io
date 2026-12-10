@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,sans-serif;background:#f4f6f8}
+form{width:100%;max-width:400px;background:#fff;padding:35px;border-radius:18px;border-top:5px solid #e31e24;box-shadow:0 3px 15px rgba(0,0,0,.1)}
+h1{text-align:center;font-size:26px;margin:0 0 8px}
+p{text-align:center;color:#777;font-size:14px;margin:0 0 30px}
+label{display:block;font-weight:bold;margin-bottom:18px}
+input{width:100%;margin-top:8px;padding:13px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:8px;background:#e31e24;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+#error{color:#d32f2f;background:#fdeaea;padding:10px;border-radius:7px}
+</style>
+</head>
+<body>
+<form id="loginForm">
+  <h1>Login Admin</h1>
+  <p>Sistem Buku Tamu Digital<br>Akun demo: admin / 12345</p>
+  <p id="error" hidden>Username atau password salah.</p>
+  <label>Username<input id="username" autocomplete="username" placeholder="Masukkan username" required></label>
+  <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required></label>
+  <button>LOGIN</button>
+</form>
+<script src="local.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$("loginForm").onsubmit = e => {
+  e.preventDefault();
+  google.script.run
+    .withFailureHandler(err => alert("Terjadi kesalahan:\n" + err.message))
+    .withSuccessHandler(ok => {
+      if (ok) location.href = "petugas.html";
+      else $("error").hidden = false;
+    })
+    .cekLogin($("username").value.trim(), $("password").value);
+};
+</script>
+</body>
+</html>

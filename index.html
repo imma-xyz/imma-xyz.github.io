@@ -1,157 +1,139 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Imma's small tools for real-world office workflows.">
-  <title>imma.</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
-    .project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
-    footer { color: var(--gray); }
-    .navbar { position: sticky; top: 0; z-index: 10; background: #f7f6f2; max-width: none; padding-inline: max(30px, calc((100% - 1180px) / 2 + 30px)); }
-    html { scroll-padding-top: 90px; }
-    @media (max-width: 700px) { .navbar { padding-inline: 20px; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buku Tamu Digital</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222}
+.container{max-width:850px;margin:40px auto;padding:20px}
+.box{background:#fff;border-radius:15px;box-shadow:0 3px 12px rgba(0,0,0,.08);padding:30px;margin-bottom:25px}
+.red{border-top:4px solid #e31e24}
+.header,.stat,#success{text-align:center}
+.header img{width:85px;height:85px;object-fit:contain}
+.header b{display:block;color:#555;font-size:17px}
+.header b+b{color:#e31e24;font-size:20px}
+.header h1{margin:18px 0 8px;font-size:30px}
+.muted,.header p{color:#666;margin:0 0 20px;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.num{font-size:38px;font-weight:bold;color:#e31e24;margin-top:8px}
+h2{font-size:21px;margin:0 0 6px}
+label{display:block;font-weight:bold;margin-bottom:20px}
+input,textarea{display:block;width:100%;margin-top:8px;padding:13px;border:1px solid #ccc;border-radius:8px;font:16px Arial}
+textarea{min-height:100px;resize:vertical}
+button{width:100%;padding:15px;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;background:#e31e24;color:#fff}
+button:hover{opacity:.9}
+#adminBtn,.small{width:auto;padding:9px 14px;font-size:13px;background:#198754}
+#adminBtn{position:absolute;top:20px;right:20px}
+#nomor{font-size:80px;font-weight:bold;margin:20px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+th{background:#fce8e9;color:#8f1418;font-size:13px}
+#tools{margin-bottom:12px}
+footer{text-align:center;padding:20px;color:#777;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:600px){.container{margin:40px auto 20px;padding:15px}.stats{grid-template-columns:1fr;gap:0}#adminBtn{top:12px;right:12px}table{min-width:600px}}
+</style>
 </head>
 <body>
+<button type="button" id="adminBtn">HALAMAN ADMIN</button>
+<div class="container">
+  <div class="box header red">
+    <div style="font-size:56px" aria-hidden="true">📖</div>
+    <h1>BUKU TAMU DIGITAL</h1>
+    <p>Silakan isi data kunjungan Anda</p>
+  </div>
 
-  <header class="navbar">
-    <a href="#" class="logo">imma.</a>
-    <nav>
-      <a href="#projects">Projects</a>
-      <a href="#about">About</a>
-      <a href="#elsewhere">Elsewhere</a>
-    </nav>
-  </header>
+  <div class="stats">
+    <div class="box stat red">Total Kunjungan<div class="num" id="total">0</div></div>
+    <div class="box stat red">Kunjungan Hari Ini<div class="num" id="hariIni">0</div></div>
+  </div>
 
-  <main>
-    <section class="hero">
-      <p class="eyebrow">HELLO, I'M IMMA.</p>
-      <h1>I build small tools<br>for real-world problems.</h1>
-      <p class="intro">
-        Digitizing office workflows at no cost using free tools from any source.
-        For low-tech work environments. 🛠️🥲
-      </p>
-      <div class="hero-links">
-        <a href="#projects" class="button">See my projects ↓</a>
-        <a href="https://github.com/imma-xyz" target="_blank" class="text-link">GitHub ↗</a>
-      </div>
-    </section>
+  <div class="box" id="formCard">
+    <h2>Formulir Kunjungan</h2>
+    <p class="muted">Silakan lengkapi data diri dan keperluan kunjungan Anda.</p>
+    <form id="guestForm">
+      <label>Nama<input name="nama" placeholder="Masukkan nama lengkap" required></label>
+      <label>Instansi / Asal<input name="instansi" placeholder="Contoh: Universitas, perusahaan, umum, dll." required></label>
+      <label>Nomor HP<input name="nomorHp" type="tel" placeholder="Contoh: 081234567890" required></label>
+      <label>Keperluan<textarea name="keperluan" placeholder="Tuliskan keperluan Anda" required></textarea></label>
+      <button>SIMPAN &amp; DAPATKAN NOMOR KUNJUNGAN</button>
+    </form>
+  </div>
 
-    <section id="projects" class="section">
-      <div class="section-heading">
-        <p class="eyebrow">SELECTED PROJECTS</p>
-        <h2>Things I made because<br>someone had to.</h2>
-      </div>
+  <div class="box" id="success" hidden>
+    <h2>Data berhasil disimpan</h2>
+    <div>Nomor Kunjungan Anda</div>
+    <div id="nomor"></div>
+    <p class="muted">Silakan menunggu proses pelayanan.</p>
+    <button type="button" id="next">PENGUNJUNG BERIKUTNYA</button>
+  </div>
 
-      <div class="projects">
+  <div class="box red">
+    <h2>Pengunjung Hari Ini</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>No</th><th>Nama</th><th>Instansi / Asal</th><th>Keperluan</th><th>Waktu Datang</th><th>Waktu Selesai</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<footer>Demo UI/UX Buku Tamu Digital. Data hanya tersimpan di browser Anda. Jangan isi data asli.</footer>
 
-        <article class="project-card">
-          <div class="project-number">01</div>
-          <div class="project-content">
-            <div class="project-top"><h3>Absensi WFA</h3><span>2026</span></div>
-            <p>
-              A web-based attendance system for WFO, WFA, and official
-              field assignments, with attendance records, work results,
-              evidence uploads, and face verification.
-            </p>
-            <div class="tags">
-              <span>Google Apps Script</span><span>Google Sheets</span><span>Google Drive</span>
-            </div>
-            <!-- Aktifkan setelah repo ada:
-            <a href="https://github.com/imma-xyz/NAMA-REPO" target="_blank" class="project-link">View project ↗</a>
-            -->
-          </div>
-        </article>
+<script src="local.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const run = () => google.script.run.withFailureHandler(e => alert("Terjadi kesalahan:\n" + e.message));
 
-        <article class="project-card">
-          <div class="project-number">02</div>
-          <div class="project-content">
-            <div class="project-top"><h3>Buku Tamu Digital</h3><span>2026</span></div>
-            <p>
-              A digital visitor management system designed to replace
-              manual guest books with a simple workflow for registration,
-              staff handling, visitor status, and reporting.
-              The live demo runs on browser storage.
-            </p>
-            <div class="tags">
-              <span>Google Apps Script</span><span>Google Sheets</span><span>HTML / CSS</span>
-            </div>
-            <div class="project-actions">
-              <a href="demos/buku-tamu-digital/" target="_blank" class="project-link">Live demo ↗</a>
-              <a href="https://github.com/imma-xyz/buku-tamu-digital" target="_blank" class="project-link">View project ↗</a>
-            </div>
-          </div>
-        </article>
+function muat() {
+  run().withSuccessHandler(d => { $("total").textContent = d.total; $("hariIni").textContent = d.hariIni; }).getStatistik();
+  run().withSuccessHandler(data => {
+    $("rows").replaceChildren();
+    if (!data.length) {
+      const td = $("rows").insertRow().insertCell();
+      td.colSpan = 6;
+      td.textContent = "Belum ada pengunjung hari ini.";
+    }
+    data.forEach((p, i) => {
+      const tr = $("rows").insertRow();
+      [i + 1, p.nama, p.instansi, p.keperluan, p.waktuDatang, p.waktuSelesai || "-"]
+        .forEach(v => tr.insertCell().textContent = v);
+    });
+  }).getPengunjungHariIni();
+}
 
-        <article class="project-card">
-          <div class="project-number">03</div>
-          <div class="project-content">
-            <div class="project-top"><h3>Lapor Pemilih</h3><span>2026</span></div>
-            <p>
-              A single dynamic reporting system designed to replace
-              multiple separate forms with one interface, centralized
-              data storage, conditional fields, and organized document uploads.
-            </p>
-            <div class="tags">
-              <span>Google Apps Script</span><span>Google Sheets</span><span>Google Drive</span>
-            </div>
-            <!-- Aktifkan setelah repo ada:
-            <a href="https://github.com/imma-xyz/NAMA-REPO" target="_blank" class="project-link">View project ↗</a>
-            -->
-          </div>
-        </article>
+$("guestForm").onsubmit = e => {
+  e.preventDefault();
+  const v = ["nama", "instansi", "nomorHp", "keperluan"].map(n => e.target.elements[n].value.trim());
+  if (v.some(x => !x)) return alert("Mohon lengkapi semua data.");
+  run().withSuccessHandler(data => {
+    const nomor = String(data.nomor).padStart(3, "0");
+    $("nomor").textContent = nomor;
+    $("formCard").hidden = true;
+    $("success").hidden = false;
+    muat();
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      const s = new SpeechSynthesisUtterance("Data berhasil disimpan. Nomor kunjungan Anda adalah " + nomor.split("").join(" ") + ". Silakan menunggu proses pelayanan.");
+      s.lang = "id-ID";
+      s.rate = 0.9;
+      speechSynthesis.speak(s);
+    }
+  }).simpanTamu(...v);
+};
 
-      </div>
-    </section>
-
-    <section id="about" class="section about">
-      <div class="section-heading">
-        <p class="eyebrow">ABOUT</p>
-        <h2>Mostly figuring things out<br>as I go.</h2>
-      </div>
-      <div class="about-text">
-        <p>
-          I'm an Information Systems graduate who likes turning repetitive
-          office processes into something a little less painful.
-        </p>
-        <p>
-          I enjoy building small, practical tools using whatever free
-          resources are available — especially when the alternative is
-          doing the same thing manually over and over again.
-        </p>
-        <p>
-          This is basically a collection of things I've built,
-          experimented with, and learned from along the way.
-        </p>
-      </div>
-    </section>
-
-    <section class="currently">
-      <p class="eyebrow">CURRENTLY</p>
-      <h2>Learning how to make things<br>less dependent on spreadsheets.</h2>
-      <p>One unnecessarily complicated workflow at a time.</p>
-    </section>
-
-    <section id="elsewhere" class="section elsewhere">
-      <div class="section-heading">
-        <p class="eyebrow">ELSEWHERE</p>
-        <h2>Find me on the internet.</h2>
-      </div>
-      <div class="elsewhere-links">
-        <a href="https://github.com/imma-xyz" target="_blank">GitHub <span>↗</span></a>
-        <!-- Aktifkan setelah username diisi:
-        <a href="https://instagram.com/USERNAME" target="_blank">Instagram <span>↗</span></a>
-        -->
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <p>© 2026 imma.</p>
-    <p>Made with free tools &amp; questionable decisions.</p>
-  </footer>
-
+$("next").onclick = () => {
+  $("guestForm").reset();
+  $("success").hidden = true;
+  $("formCard").hidden = false;
+  $("guestForm").elements.nama.focus();
+};
+$("adminBtn").onclick = () => window.open("login.html", "_blank");
+window.addEventListener("storage", muat);
+muat();
+</script>
 </body>
 </html>
