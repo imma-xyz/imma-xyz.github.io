@@ -29,7 +29,7 @@
   <main>
     <section class="hero">
       <p class="eyebrow">HELLO, I'M IMMA.</p>
-      <h1>I build small tools<br>for real-world problems.</h1>
+      <h1>I build small tools<br>for real <del>world</del> work problems.</h1>
       <p class="intro">
         Digitizing office workflows at no cost using free tools from any source.
         For low-tech work environments. 🛠️🥲
@@ -42,7 +42,7 @@
 
     <section id="projects" class="section">
       <div class="section-heading">
-        <p class="eyebrow">SELECTED PROJECTS</p>
+        <p class="eyebrow">PROJECTS</p>
         <h2>Things I made because<br>someone had to.</h2>
       </div>
 
@@ -51,11 +51,10 @@
         <article class="project-card">
           <div class="project-number">01</div>
           <div class="project-content">
-            <div class="project-top"><h3>Absensi WFA</h3><span>2026 · Web Application</span></div>
-            <p class="problem"><strong>Problem:</strong> Attendance was collected through a plain Google Form, with everything piling up in one spreadsheet.</p>
-            <p><strong>Solution:</strong> A web app with employee, admin, super admin, and leadership access. Admins register employee Gmail accounts and send verification links, then employees enroll their face. On scheduled WFA days they check in with face verification, location, and time, and check out with a work report and proof. Admins get recaps and manage staff and the org structure, while supervisors see their own team's attendance.</p>
+            <div class="project-top"><h3>Presensi Online</h3><span>2026 · Web Application</span></div>
+            <p>A centralized attendance system replacing Google Forms and manual spreadsheet recaps. On scheduled days, employees check in with auto-detected Gmail sessions, face verification, location tracking, and timestamps, then submit daily work reports, with role-based monitoring for admins and leadership.</p>
             <div class="tags">
-              <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Supabase</span><span>PostgreSQL</span><span>Google OAuth</span><span>face-api.js</span><span>Geolocation API</span>
+              <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Supabase</span><span>Google OAuth</span><span>face-api.js</span><span>Geolocation API</span>
             </div>
           </div>
         </article>
@@ -64,8 +63,7 @@
           <div class="project-number">02</div>
           <div class="project-content">
             <div class="project-top"><h3>Buku Tamu Digital</h3><span>2026 · Web Application</span></div>
-            <p class="problem"><strong>Problem:</strong> Visitors signed a paper guest book.</p>
-            <p><strong>Solution:</strong> A three-PC setup: one for self-registration with a printed queue number, one for staff to call visitors with an automated voice, mark them done, filter recaps by date, and export CSV, and one displaying the number being called.</p>
+            <p>A digital guest book built for a three-screen setup: a self-service kiosk with printed queue numbers, a staff control panel, and a live queue display. Includes voice announcements, attendance recaps, and CSV export.</p>
             <div class="tags">
               <span>Google Apps Script</span><span>Google Sheets</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Web Speech API</span>
             </div>
@@ -80,8 +78,7 @@
           <div class="project-number">03</div>
           <div class="project-content">
             <div class="project-top"><h3>Lapor Pemilih</h3><span>2026 · Web Application</span></div>
-            <p class="problem"><strong>Problem:</strong> Eight report categories used separate Google Forms.</p>
-            <p><strong>Solution:</strong> A single web form that routes each submission into one of four spreadsheet sections, then renames supporting documents and sorts them into organized Drive folders.</p>
+            <p>Transforms a single eight-category Google Form into a dynamic reporting form, with each submission automatically routed to its own spreadsheet tab. Supporting documents are uploaded, renamed, and filed into category-specific Google Drive folders.</p>
             <div class="tags">
               <span>Google Apps Script</span><span>Google Sheets</span><span>Google Drive</span><span>JavaScript</span>
             </div>
@@ -92,8 +89,7 @@
           <div class="project-number">04</div>
           <div class="project-content">
             <div class="project-top"><h3>WhatsApp Daily Task Manager</h3><span>2026 · WhatsApp Bot</span></div>
-            <p class="problem"><strong>Problem:</strong> I saw a TikTok of a girl whose boyfriend built her a WhatsApp bot for daily tasks. I don't have a boyfriend, but I wanted one too.</p>
-            <p><strong>Solution:</strong> I built it for myself. It greets me by name, lets me add, complete, and cancel tasks or shopping items, sends reminders at the times I set, and resets at 4 AM while reminding me what I didn't finish yesterday.</p>
+            <p>Inspired by a TikTok of someone building a task bot for their partner. I didn't have one to build it for, so I built it for myself. Add, complete, or cancel tasks with quick commands, plus reminders at custom hours and daily follow-ups for unfinished tasks after the 4 AM reset.</p>
             <div class="tags">
               <span>Node.js</span><span>Baileys</span><span>JavaScript</span>
             </div>
@@ -104,8 +100,7 @@
           <div class="project-number">05</div>
           <div class="project-content">
             <div class="project-top"><h3>TPS PDF Organizer</h3><span>2026 · Desktop Automation</span></div>
-            <p class="problem"><strong>Problem:</strong> 2024 election results had to be split per TPS into five files, one per election type, then renamed and filed by district, village, and TPS.</p>
-            <p><strong>Solution:</strong> I first did it with PowerShell, then turned it into a portable CLI tool for next time: adjust the settings, click the <code>.bat</code> file, and let it run. Others can use it too.</p>
+            <p>What began as PowerShell scripts for repetitive 2024 election paperwork became a portable tool. It splits combined PDFs into five categories, builds district-to-polling-station folders, and renames files automatically through a configurable <code>.bat</code> launcher.</p>
             <div class="tags">
               <span>Python</span><span>pypdf</span><span>CLI</span><span>Batch Script</span><span>PyInstaller</span>
             </div>
@@ -116,8 +111,7 @@
           <div class="project-number">06</div>
           <div class="project-content">
             <div class="project-top"><h3>Ruang Data Pemilih</h3><span>2026 · Data Dashboard</span></div>
-            <p class="problem"><strong>Problem:</strong> Leadership kept asking for updated voter charts, and our data admin had to remake them in Excel, Canva, or AI tools every time.</p>
-            <p><strong>Solution:</strong> An internal dashboard where the admin uploads raw CSV data and picks a period, and the charts appear with the filters already built in. Leadership can view every chart variation they need.</p>
+            <p>A voter statistics dashboard that ends manual chart-making in Excel or Canva. Admins upload raw CSVs and pick a period to generate interactive charts and tables, while leadership explores it in read-only mode.</p>
             <div class="tags">
               <span>PostgreSQL</span><span>HTML</span><span>CSS</span><span>JavaScript</span>
             </div>
@@ -135,15 +129,15 @@
       <div class="about-text">
         <p>
           I'm an Information Systems graduate who likes turning repetitive
-          office processes into something a little less painful.
+          office processes into something a little more digital.
         </p>
         <p>
-          I enjoy building small, practical tools using whatever free
-          resources are available — especially when the alternative is
-          doing the same thing manually over and over again.
+          Most of what I make starts from everyday problems, built with whatever
+          free resources are available, just so repetitive manual work
+          becomes a little lighter.
         </p>
         <p>
-          This is basically a collection of things I've built,
+          This is an archive of things I've built,
           experimented with, and learned from along the way.
         </p>
       </div>
@@ -151,8 +145,8 @@
 
     <section class="currently">
       <p class="eyebrow">CURRENTLY</p>
-      <h2>Learning how to make things<br>less dependent on spreadsheets.</h2>
-      <p>One unnecessarily complicated workflow at a time.</p>
+      <h2>Learning to build workflow automation<br>and database structures.</h2>
+      <p>Based on complicated workflows found at the time.</p>
     </section>
 
     <section id="elsewhere" class="section elsewhere">
@@ -162,16 +156,14 @@
       </div>
       <div class="elsewhere-links">
         <a href="https://github.com/imma-xyz" target="_blank">GitHub <span>↗</span></a>
-        <!-- Aktifkan setelah username diisi:
-        <a href="https://instagram.com/USERNAME" target="_blank">Instagram <span>↗</span></a>
-        -->
+        <a href="https://instagram.com/imm.scc" target="_blank">Instagram <span>↗</span></a>
       </div>
     </section>
   </main>
 
   <footer>
     <p>© 2026 imma.</p>
-    <p>Made with free tools &amp; questionable decisions.</p>
+    <p>Made with free tools &amp; a lot of trial and error.</p>
   </footer>
 
 </body>
