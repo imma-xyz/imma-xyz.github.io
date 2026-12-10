@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <style>
     .project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+    .project-content > p.problem { margin-bottom: 10px; }
     footer { color: var(--gray); }
     .navbar { position: sticky; top: 0; z-index: 10; background: #f7f6f2; max-width: none; padding-inline: max(30px, calc((100% - 1180px) / 2 + 30px)); }
     html { scroll-padding-top: 90px; }
@@ -50,33 +51,23 @@
         <article class="project-card">
           <div class="project-number">01</div>
           <div class="project-content">
-            <div class="project-top"><h3>Absensi WFA</h3><span>2026</span></div>
-            <p>
-              A web-based attendance system for WFO, WFA, and official
-              field assignments, with attendance records, work results,
-              evidence uploads, and face verification.
-            </p>
+            <div class="project-top"><h3>Absensi WFA</h3><span>2026 · Web Application</span></div>
+            <p class="problem"><strong>Problem:</strong> Attendance was collected through a plain Google Form, with everything piling up in one spreadsheet.</p>
+            <p><strong>Solution:</strong> A web app with employee, admin, super admin, and leadership access. Admins register employee Gmail accounts and send verification links, then employees enroll their face. On scheduled WFA days they check in with face verification, location, and time, and check out with a work report and proof. Admins get recaps and manage staff and the org structure, while supervisors see their own team's attendance.</p>
             <div class="tags">
-              <span>Google Apps Script</span><span>Google Sheets</span><span>Google Drive</span>
+              <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Supabase</span><span>PostgreSQL</span><span>Google OAuth</span><span>face-api.js</span><span>Geolocation API</span>
             </div>
-            <!-- Aktifkan setelah repo ada:
-            <a href="https://github.com/imma-xyz/NAMA-REPO" target="_blank" class="project-link">View project ↗</a>
-            -->
           </div>
         </article>
 
         <article class="project-card">
           <div class="project-number">02</div>
           <div class="project-content">
-            <div class="project-top"><h3>Buku Tamu Digital</h3><span>2026</span></div>
-            <p>
-              A digital visitor management system designed to replace
-              manual guest books with a simple workflow for registration,
-              staff handling, visitor status, and reporting.
-              The live demo runs on browser storage.
-            </p>
+            <div class="project-top"><h3>Buku Tamu Digital</h3><span>2026 · Web Application</span></div>
+            <p class="problem"><strong>Problem:</strong> Visitors signed a paper guest book.</p>
+            <p><strong>Solution:</strong> A three-PC setup: one for self-registration with a printed queue number, one for staff to call visitors with an automated voice, mark them done, filter recaps by date, and export CSV, and one displaying the number being called.</p>
             <div class="tags">
-              <span>Google Apps Script</span><span>Google Sheets</span><span>HTML / CSS</span>
+              <span>Google Apps Script</span><span>Google Sheets</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Web Speech API</span>
             </div>
             <div class="project-actions">
               <a href="demos/buku-tamu-digital/" target="_blank" class="project-link">Live demo ↗</a>
@@ -88,18 +79,48 @@
         <article class="project-card">
           <div class="project-number">03</div>
           <div class="project-content">
-            <div class="project-top"><h3>Lapor Pemilih</h3><span>2026</span></div>
-            <p>
-              A single dynamic reporting system designed to replace
-              multiple separate forms with one interface, centralized
-              data storage, conditional fields, and organized document uploads.
-            </p>
+            <div class="project-top"><h3>Lapor Pemilih</h3><span>2026 · Web Application</span></div>
+            <p class="problem"><strong>Problem:</strong> Eight report categories used separate Google Forms.</p>
+            <p><strong>Solution:</strong> A single web form that routes each submission into one of four spreadsheet sections, then renames supporting documents and sorts them into organized Drive folders.</p>
             <div class="tags">
-              <span>Google Apps Script</span><span>Google Sheets</span><span>Google Drive</span>
+              <span>Google Apps Script</span><span>Google Sheets</span><span>Google Drive</span><span>JavaScript</span>
             </div>
-            <!-- Aktifkan setelah repo ada:
-            <a href="https://github.com/imma-xyz/NAMA-REPO" target="_blank" class="project-link">View project ↗</a>
-            -->
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-number">04</div>
+          <div class="project-content">
+            <div class="project-top"><h3>WhatsApp Daily Task Manager</h3><span>2026 · WhatsApp Bot</span></div>
+            <p class="problem"><strong>Problem:</strong> I saw a TikTok of a girl whose boyfriend built her a WhatsApp bot for daily tasks. I don't have a boyfriend, but I wanted one too.</p>
+            <p><strong>Solution:</strong> I built it for myself. It greets me by name, lets me add, complete, and cancel tasks or shopping items, sends reminders at the times I set, and resets at 4 AM while reminding me what I didn't finish yesterday.</p>
+            <div class="tags">
+              <span>Node.js</span><span>Baileys</span><span>JavaScript</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-number">05</div>
+          <div class="project-content">
+            <div class="project-top"><h3>TPS PDF Organizer</h3><span>2026 · Desktop Automation</span></div>
+            <p class="problem"><strong>Problem:</strong> 2024 election results had to be split per TPS into five files, one per election type, then renamed and filed by district, village, and TPS.</p>
+            <p><strong>Solution:</strong> I first did it with PowerShell, then turned it into a portable CLI tool for next time: adjust the settings, click the <code>.bat</code> file, and let it run. Others can use it too.</p>
+            <div class="tags">
+              <span>Python</span><span>pypdf</span><span>CLI</span><span>Batch Script</span><span>PyInstaller</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-number">06</div>
+          <div class="project-content">
+            <div class="project-top"><h3>Ruang Data Pemilih</h3><span>2026 · Data Dashboard</span></div>
+            <p class="problem"><strong>Problem:</strong> Leadership kept asking for updated voter charts, and our data admin had to remake them in Excel, Canva, or AI tools every time.</p>
+            <p><strong>Solution:</strong> An internal dashboard where the admin uploads raw CSV data and picks a period, and the charts appear with the filters already built in. Leadership can view every chart variation they need.</p>
+            <div class="tags">
+              <span>PostgreSQL</span><span>HTML</span><span>CSS</span><span>JavaScript</span>
+            </div>
           </div>
         </article>
 
