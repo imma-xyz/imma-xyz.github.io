@@ -150,13 +150,19 @@
       <canvas id="runnerCanvas" width="480" height="130"></canvas>
 
       <!-- Ganti PLAYLIST_ID dengan ID playlist Spotify kamu (playlist harus Public) -->
-      <iframe
-        class="spotify-embed"
-        src="https://open.spotify.com/embed/playlist/1qGMrLGMf6L13cvMfMQo9V?utm_source=generator&theme=0"
-        loading="lazy"
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-        title="Soundtrack for debugging">
-      </iframe>
+      <div class="pixel-window">
+        <div class="pixel-titlebar">
+          <span>imma-music.exe</span>
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <iframe
+          class="spotify-embed"
+          src="https://open.spotify.com/embed/playlist/PLAYLIST_ID?utm_source=generator&theme=0"
+          loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          title="Soundtrack for debugging">
+        </iframe>
+      </div>
 
     </section>
 
