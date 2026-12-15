@@ -122,17 +122,15 @@
       </div>
     </section>
 
+    <!-- ABOUT: desktop = heading | teks (baris 1), game | playlist (baris 2)
+         mobile  = heading, game, teks, playlist -->
     <section id="about" class="section about">
 
-      <div class="about-left">
-        <div class="section-heading">
-          <p class="eyebrow">ABOUT</p>
-          <h2>Mostly figuring things out<br>as I go.</h2>
-        </div>
-    
-        <canvas id="runnerCanvas" width="480" height="130"></canvas>
+      <div class="section-heading">
+        <p class="eyebrow">ABOUT</p>
+        <h2>Mostly figuring things out<br>as I go.</h2>
       </div>
-    
+
       <div class="about-text">
         <p>
           I'm an Information Systems graduate who likes turning repetitive
@@ -147,17 +145,19 @@
           This is an archive of things I've built,
           experimented with, and learned from along the way.
         </p>
-
-        <iframe
-          class="spotify-embed"
-          src="https://open.spotify.com/embed/playlist/PLAYLIST_ID?utm_source=generator&theme=0"
-          height="232"
-          loading="lazy"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          title="Soundtrack for debugging">
-        </iframe>
       </div>
-    
+
+      <canvas id="runnerCanvas" width="480" height="130"></canvas>
+
+      <!-- Ganti PLAYLIST_ID dengan ID playlist Spotify kamu (playlist harus Public) -->
+      <iframe
+        class="spotify-embed"
+        src="https://open.spotify.com/embed/playlist/PLAYLIST_ID?utm_source=generator&theme=0"
+        loading="lazy"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        title="Soundtrack for debugging">
+      </iframe>
+
     </section>
 
     <section class="currently">
@@ -182,11 +182,12 @@
     <p>© 2026 imma.</p>
     <p>Made with free tools &amp; a lot of trial and error.</p>
   </footer>
+
   <script>
     const canvas = document.getElementById('runnerCanvas');
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    
+
     const W = canvas.width;
     const H = canvas.height;
     const DARK = '#535353';
@@ -195,10 +196,10 @@
     const BG = '#f7f6f2';
     const PX = 2;             // ukuran 1 "piksel" sprite
     const THRESHOLD = 165;    // makin besar = makin banyak bagian gelap
-    
+
     const obstaclesPool = ['💻','🖥️','🎒','🚂','💄','💔','🌷','🌻','🧟‍♀️','🍄','🪨','🌋','🐱','🐥','🐌','🍕','🍜','🚁','🧳'];
     const playerEmoji = '🏃‍♀️';
-    
+
     // ---------- Emoji -> sprite piksel ----------
     function makeSprite(emoji, n, flip) {
       const big = document.createElement('canvas');
@@ -209,13 +210,13 @@
       bx.font = '48px serif';
       if (flip) { bx.translate(64, 0); bx.scale(-1, 1); }
       bx.fillText(emoji, 32, 34);
-    
+
       const small = document.createElement('canvas');
       small.width = small.height = n;
       const sx = small.getContext('2d', { willReadFrequently: true });
       sx.imageSmoothingQuality = 'high';
       sx.drawImage(big, 0, 0, n, n);
-    
+
       const img = sx.getImageData(0, 0, n, n);
       const d = img.data;
       let minX = n, minY = n, maxX = -1, maxY = -1;
@@ -232,7 +233,7 @@
         if (y > maxY) maxY = y;
       }
       sx.putImageData(img, 0, 0);
-    
+
       if (maxX < 0) return small; // emoji gagal dirender
       const w = maxX - minX + 1, h = maxY - minY + 1;
       const out = document.createElement('canvas');
@@ -240,7 +241,7 @@
       out.getContext('2d').drawImage(small, minX, minY, w, h, 0, 0, w, h);
       return out;
     }
-    
+
     function drawSprite(spr, x, bottomY) {
       ctx.drawImage(
         spr,
@@ -250,10 +251,10 @@
         spr.height * PX
       );
     }
-    
+
     const playerSprite = makeSprite(playerEmoji, 16, true);
     const obstacleSprites = obstaclesPool.map(e => ({ emoji: e, spr: makeSprite(e, 14, false) }));
-    
+
     // ---------- State ----------
     let isPlaying = false;
     let isGameOver = false;
@@ -265,13 +266,13 @@
     let spawnTimer = 0;
     let nextSpawn = 70;
     let obstacles = [];
-    
+
     const stepDistance = 300;
     let nextMilestoneScore = stepDistance;
     let milestoneIndex = 1;
     let checkpoints = [];
     let celebrations = [];
-    
+
     const groundY = 108;
     const player = {
       x: 115,
@@ -281,7 +282,7 @@
       jumpPower: -8.8,
       isGrounded: true
     };
-    
+
     // Awan & tekstur tanah
     const clouds = [
       { x: 60, y: 14 }, { x: 250, y: 30 }, { x: 410, y: 10 }
@@ -290,14 +291,14 @@
     for (let i = 0; i < 28; i++) {
       bumps.push({ x: Math.random() * W, dy: 3 + Math.floor(Math.random() * 6), w: 2 + Math.floor(Math.random() * 5) });
     }
-    
+
     function drawCloud(x, y) {
       ctx.fillStyle = CLOUD;
       ctx.fillRect(x + 6, y, 12, 4);
       ctx.fillRect(x + 2, y + 4, 28, 4);
       ctx.fillRect(x, y + 8, 34, 4);
     }
-    
+
     function drawBackground(move) {
       clouds.forEach(c => {
         if (move) {
@@ -306,10 +307,10 @@
         }
         drawCloud(Math.round(c.x), c.y);
       });
-    
+
       ctx.fillStyle = DARK;
       ctx.fillRect(0, groundY, W, 1);
-    
+
       ctx.fillStyle = LIGHT;
       bumps.forEach(b => {
         if (move) {
@@ -333,7 +334,7 @@
       ctx.fillText('HI ' + pad(hiScore) + '  ' + pad(score), W - 6, 6);
       ctx.textAlign = 'left';
     }
-    
+
     // ---------- Kontrol ----------
     function jumpOrStart() {
       if (!isPlaying || isGameOver) { resetGame(); return; }
@@ -342,7 +343,7 @@
         player.isGrounded = false;
       }
     }
-    
+
     function resetGame() {
       isPlaying = true;
       isGameOver = false;
@@ -361,24 +362,24 @@
       player.isGrounded = true;
       requestAnimationFrame(update);
     }
-    
+
     function spawnObstacle() {
       if (checkpoints.some(cp => cp.x > W - 90)) return;
       const o = obstacleSprites[Math.floor(Math.random() * obstacleSprites.length)];
       obstacles.push({ x: W + 20, y: groundY, emoji: o.emoji, spr: o.spr });
     }
-    
+
     // ---------- Banner finish (piksel) ----------
     function drawFinishBanner(cp) {
       const poleH = 46, bw = 64, bh = 16;
       const left = Math.round(cp.x - bw / 2);
       const right = left + bw;
       const top = groundY - poleH;
-    
+
       ctx.fillStyle = DARK;
       ctx.fillRect(left - 2, top, 2, poleH);
       ctx.fillRect(right, top, 2, poleH);
-    
+
       if (!cp.passed) {
         ctx.fillStyle = DARK;
         ctx.fillRect(left, top + 2, bw, bh);
@@ -400,7 +401,7 @@
         }
       }
     }
-    
+
     function triggerHore(label) {
       celebrations.push({ type: 'text', text: 'HORE! ' + label, x: player.x - 6, y: player.y - 50, vy: -0.5, alpha: 1 });
       for (let i = 0; i < 20; i++) {
@@ -416,21 +417,21 @@
         });
       }
     }
-    
+
     // ---------- Loop utama ----------
     function update() {
       if (!isPlaying) return;
       ctx.clearRect(0, 0, W, H);
       drawBackground(true);
       frame++;
-    
+
       if (score >= nextMilestoneScore) {
         checkpoints.push({ x: W + 45, label: (milestoneIndex * 5) + 'K', passed: false, t: 0, wave: 0 });
         milestoneIndex++;
         nextMilestoneScore += stepDistance;
         spawnTimer = -30;
       }
-    
+
       for (let i = checkpoints.length - 1; i >= 0; i--) {
         const cp = checkpoints[i];
         cp.x -= cp.passed ? gameSpeed * 0.32 : gameSpeed;
@@ -441,7 +442,7 @@
         }
         if (cp.x < -55) checkpoints.splice(i, 1);
       }
-    
+
       // Fisika
       player.vy += player.gravity;
       player.y += player.vy;
@@ -450,11 +451,11 @@
         player.vy = 0;
         player.isGrounded = true;
       }
-    
+
       // Karakter (naik-turun 2px saat lari, ala kaki dino)
       const bob = (player.isGrounded && Math.floor(frame / 5) % 2) ? 2 : 0;
       drawSprite(playerSprite, player.x, player.y - bob);
-    
+
       // Rintangan
       spawnTimer++;
       if (spawnTimer >= nextSpawn) {
@@ -462,16 +463,16 @@
         spawnTimer = 0;
         nextSpawn = Math.floor(Math.random() * 45) + Math.max(42, 78 - Math.floor(gameSpeed * 3));
       }
-    
+
       const pw = playerSprite.width * PX;
       const ph = playerSprite.height * PX;
       const pad = 5;
-    
+
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const obs = obstacles[i];
         obs.x -= gameSpeed;
         drawSprite(obs.spr, obs.x, obs.y);
-    
+
         const ow = obs.spr.width * PX;
         const oh = obs.spr.height * PX;
         if (
@@ -485,7 +486,7 @@
         }
         if (obs.x < -40) obstacles.splice(i, 1);
       }
-    
+
       // Selebrasi
       for (let i = celebrations.length - 1; i >= 0; i--) {
         const cel = celebrations[i];
@@ -509,23 +510,23 @@
         ctx.globalAlpha = 1;
         if (cel.alpha <= 0) celebrations.splice(i, 1);
       }
-    
+
       // Skor
-        score += 0.18;
-        gameSpeed += 0.0008;
-        if (Math.floor(score) > hiScore) {
-          hiScore = Math.floor(score);
-          try { localStorage.setItem('imma_runner_hi', hiScore); } catch (e) {}
-        }
-        drawScore();
-      
-        requestAnimationFrame(update);
+      score += 0.18;
+      gameSpeed += 0.0008;
+      if (Math.floor(score) > hiScore) {
+        hiScore = Math.floor(score);
+        try { localStorage.setItem('imma_runner_hi', hiScore); } catch (e) {}
+      }
+      drawScore();
+
+      requestAnimationFrame(update);
     }
-    
+
     function gameOver(hitEmoji) {
       isGameOver = true;
       isPlaying = false;
-    
+
       ctx.fillStyle = DARK;
       ctx.font = 'bold 16px "Courier New", monospace';
       ctx.textAlign = 'center';
@@ -536,7 +537,7 @@
       ctx.fillText('TAP UNTUK MAIN LAGI', W / 2, 72);
       ctx.textAlign = 'left';
     }
-    
+
     function drawIdle() {
       ctx.clearRect(0, 0, W, H);
       drawBackground(false);
@@ -547,21 +548,20 @@
       });
       drawScore();
     }
-    
+
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       jumpOrStart();
     });
-    
+
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space' && document.activeElement === document.body) {
         e.preventDefault();
         jumpOrStart();
       }
     });
-    
+
     drawIdle();
-    musicLoop();
   </script>
 </body>
 </html>
