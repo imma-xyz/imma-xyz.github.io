@@ -15,6 +15,397 @@
     @media (max-width: 700px) { .navbar { padding-inline: 20px; } }
   </style>
 </head>
+  <script>
+    const canvas = document.getElementById('runnerCanvas');
+    const ctx = canvas.getContext('2d');
+    const curScoreEl = document.getElementById('curScore');
+    const hiScoreEl = document.getElementById('hiScore');
+    const hintEl = document.getElementById('runnerHint');
+  
+    const obstaclesPool = ['💻','🖥️','🎒','🚂','💄','💔','🌷','🌻','🧟‍♀️','🍄','🪨','🌋','🐱','🐥','🐌','🍕','🍜','🚁','🧳'];
+    const playerEmoji = '🏃‍♀️'; 
+  
+    let isPlaying = false;
+    let isGameOver = false;
+    let score = 0;
+    let hiScore = Number(localStorage.getItem('imma_runner_hi') || 0);
+    let gameSpeed = 4.2;
+    let spawnTimer = 0;
+    let nextSpawn = 70;
+    let obstacles = [];
+  
+    // Pengaturan Banner Finish (5K, 10K, 15K, ...)
+    const stepDistance = 300;
+    let nextMilestoneScore = stepDistance;
+    let milestoneIndex = 1;
+    let checkpoints = [];
+    let celebrations = [];
+  
+    hiScoreEl.textContent = String(hiScore).padStart(4, '0');
+  
+    const groundY = 104;
+    const player = {
+      x: 115, // Digeser lebih ke tengah supaya kibaran banner di belakang terlihat luas
+      y: groundY,
+      vy: 0,
+      gravity: 0.62,
+      jumpPower: -10.8,
+      isGrounded: true,
+      size: 26
+    };
+  
+    function jumpOrStart() {
+      if (!isPlaying || isGameOver) {
+        resetGame();
+        return;
+      }
+      if (player.isGrounded) {
+        player.vy = player.jumpPower;
+        player.isGrounded = false;
+      }
+    }
+  
+    function resetGame() {
+      isPlaying = true;
+      isGameOver = false;
+      score = 0;
+      gameSpeed = 4.2;
+      obstacles = [];
+      checkpoints = [];
+      celebrations = [];
+      nextMilestoneScore = stepDistance;
+      milestoneIndex = 1;
+      spawnTimer = 0;
+      nextSpawn = 60;
+      player.y = groundY;
+      player.vy = 0;
+      player.isGrounded = true;
+      hintEl.textContent = 'Tap untuk lompat! Terobos banner 5K, 10K, 15K 🏁';
+      requestAnimationFrame(update);
+    }
+  
+    function spawnObstacle() {
+      const hasNearbyCheckpoint = checkpoints.some(cp => cp.x > canvas.width - 90);
+      if (hasNearbyCheckpoint) return;
+  
+      const emoji = obstaclesPool[Math.floor(Math.random() * obstaclesPool.length)];
+      obstacles.push({
+        x: canvas.width + 20,
+        y: groundY,
+        emoji: emoji,
+        size: 24
+      });
+    }
+  
+    // Banner biru muda setinggi badan yang terbelah jadi 2 dan berkibar
+    function drawFinishBanner(cp) {
+      const bannerW = 68;
+      const bannerH = 18;
+      const bannerTopY = groundY - 22;
+      const postTopY = bannerTopY - 4;
+      const leftX = cp.x - bannerW / 2;
+      const rightX = cp.x + bannerW / 2;
+  
+      ctx.save();
+  
+      // 1. Tiang kiri & kanan
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(leftX, postTopY);
+      ctx.lineTo(leftX, groundY + 4);
+      ctx.moveTo(rightX, postTopY);
+      ctx.lineTo(rightX, groundY + 4);
+      ctx.stroke();
+  
+      // Ujung bulatan kecil di puncak tiang
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(leftX, postTopY, 2.5, 0, Math.PI * 2);
+      ctx.arc(rightX, postTopY, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+  
+      if (!cp.passed) {
+        // 2A. BANNER UTUH (Biru muda setinggi badan)
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(leftX + 1, bannerTopY, bannerW - 2, bannerH, 2);
+        ctx.fill();
+        ctx.stroke();
+  
+        // Garis aksen putih tipis di tepi atas & bawah banner
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.fillRect(leftX + 2, bannerTopY + 2, bannerW - 4, 2);
+        ctx.fillRect(leftX + 2, bannerTopY + bannerH - 4, bannerW - 4, 2);
+  
+        // Teks 5K / 10K / 15K di tengah banner
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(cp.label, cp.x, bannerTopY + 12.5);
+  
+      } else {
+        // 2B. BANNER TERBELAH DUA & BERKIBAR (Gelombang berkibar terus berjalan)
+        cp.splitProgress = Math.min(1, (cp.splitProgress || 0) + 0.06);
+        cp.waveTime = (cp.waveTime || 0) + 0.25;
+        const t = cp.splitProgress;
+        const flutter = Math.sin(cp.waveTime) * 4.5;
+        const halfW = (bannerW - 4) / 2;
+  
+        // --- Potongan Kiri ---
+        ctx.save();
+        ctx.translate(leftX + 1, bannerTopY);
+        ctx.rotate((0.35 * t) + Math.sin(cp.waveTime) * 0.09);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(halfW * 0.5, flutter * 0.5, halfW, flutter);
+        ctx.lineTo(halfW - 2, bannerH + flutter);
+        ctx.quadraticCurveTo(halfW * 0.5, bannerH + flutter * 0.5, 0, bannerH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+  
+        // --- Potongan Kanan ---
+        ctx.save();
+        ctx.translate(rightX - 1, bannerTopY);
+        ctx.rotate((-0.42 * t) - Math.sin(cp.waveTime) * 0.09);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-halfW * 0.5, -flutter * 0.5, -halfW, -flutter);
+        ctx.lineTo(-halfW + 2, bannerH - flutter);
+        ctx.quadraticCurveTo(-halfW * 0.5, bannerH - flutter * 0.5, 0, bannerH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+  
+      ctx.restore();
+    }
+  
+    function triggerHore(label) {
+      celebrations.push({
+        type: 'text',
+        text: `HORE! ${label} 🎉`,
+        x: player.x + 12,
+        y: player.y - 36,
+        vy: -0.8,
+        alpha: 1
+      });
+  
+      const colors = ['#38bdf8', '#f43f5e', '#f59e0b', '#10b981', '#a855f7'];
+      for (let i = 0; i < 24; i++) {
+        celebrations.push({
+          type: 'confetti',
+          x: player.x + 12,
+          y: player.y - 16,
+          vx: (Math.random() - 0.3) * 4.8,
+          vy: -Math.random() * 4.5 - 1.5,
+          color: colors[i % colors.length],
+          size: Math.random() * 3 + 2.5,
+          alpha: 1
+        });
+      }
+    }
+  
+    function update() {
+      if (!isPlaying) return;
+  
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+      // Garis tanah
+      ctx.strokeStyle = '#d4d4d8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + 4);
+      ctx.lineTo(canvas.width, groundY + 4);
+      ctx.stroke();
+  
+      // Munculkan banner finish tiap kelipatan 5K
+      if (score >= nextMilestoneScore) {
+        const label = `${milestoneIndex * 5}K`;
+        checkpoints.push({
+          x: canvas.width + 45,
+          label: label,
+          passed: false,
+          splitProgress: 0,
+          waveTime: 0
+        });
+        milestoneIndex++;
+        nextMilestoneScore += stepDistance;
+        spawnTimer = -30;
+      }
+  
+      // Gambar & gerakkan banner finish
+      for (let i = checkpoints.length - 1; i >= 0; i--) {
+        const cp = checkpoints[i];
+        
+        // Begitu terbelah, banner melambat (slow-mo) biar kibaran terbelahnya puas dilihat
+        const bannerSpeed = cp.passed ? gameSpeed * 0.32 : gameSpeed;
+        cp.x -= bannerSpeed;
+  
+        drawFinishBanner(cp);
+  
+        if (!cp.passed && cp.x <= player.x + 12) {
+          cp.passed = true;
+          triggerHore(cp.label);
+        }
+  
+        if (cp.x < -55) {
+          checkpoints.splice(i, 1);
+        }
+      }
+  
+      // Fisika lompatan pemain
+      player.vy += player.gravity;
+      player.y += player.vy;
+      if (player.y >= groundY) {
+        player.y = groundY;
+        player.vy = 0;
+        player.isGrounded = true;
+      }
+  
+      // Gambar karakter Imma
+      ctx.save();
+      ctx.font = `${player.size}px serif`;
+      ctx.textBaseline = 'bottom';
+      ctx.translate(player.x + player.size / 2, player.y);
+      ctx.scale(-1, 1);
+      ctx.fillText(playerEmoji, -player.size / 2, 2);
+      ctx.restore();
+  
+      // Munculkan & gerakkan rintangan emoji
+      spawnTimer++;
+      if (spawnTimer >= nextSpawn) {
+        spawnObstacle();
+        spawnTimer = 0;
+        nextSpawn = Math.floor(Math.random() * 45) + Math.max(42, 78 - Math.floor(gameSpeed * 3));
+      }
+  
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        obs.x -= gameSpeed;
+  
+        ctx.font = `${obs.size}px serif`;
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(obs.emoji, obs.x, obs.y + 2);
+  
+        const hitPadding = 7;
+        if (
+          player.x + hitPadding < obs.x + obs.size - hitPadding &&
+          player.x + player.size - hitPadding > obs.x + hitPadding &&
+          player.y - player.size + hitPadding < obs.y &&
+          player.y - hitPadding > obs.y - obs.size
+        ) {
+          gameOver(obs.emoji);
+          return;
+        }
+  
+        if (obs.x < -30) {
+          obstacles.splice(i, 1);
+        }
+      }
+  
+      // Gambar efek selebrasi "HORE! 🎉" & konfeti
+      for (let i = celebrations.length - 1; i >= 0; i--) {
+        const cel = celebrations[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, cel.alpha);
+  
+        if (cel.type === 'text') {
+          cel.y += cel.vy;
+          cel.alpha -= 0.012;
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillStyle = '#0284c7';
+          ctx.fillText(cel.text, cel.x, cel.y);
+        } else {
+          cel.x += cel.vx;
+          cel.y += cel.vy;
+          cel.vy += 0.18;
+          cel.alpha -= 0.015;
+          ctx.fillStyle = cel.color;
+          ctx.fillRect(cel.x, cel.y, cel.size, cel.size);
+        }
+  
+        ctx.restore();
+        if (cel.alpha <= 0) {
+          celebrations.splice(i, 1);
+        }
+      }
+  
+      // Tambah skor & percepat bertahap
+      score += 0.18;
+      gameSpeed += 0.0008;
+      const displayScore = Math.floor(score);
+      curScoreEl.textContent = String(displayScore).padStart(4, '0');
+  
+      if (displayScore > hiScore) {
+        hiScore = displayScore;
+        hiScoreEl.textContent = String(hiScore).padStart(4, '0');
+        localStorage.setItem('imma_runner_hi', hiScore);
+      }
+  
+      requestAnimationFrame(update);
+    }
+  
+    function gameOver(hitEmoji) {
+      isGameOver = true;
+      isPlaying = false;
+      hintEl.textContent = `Nabrak ${hitEmoji}! Tap lagi buat ulang`;
+      
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#18181b';
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`GAME OVER (Nabrak ${hitEmoji})`, canvas.width / 2, 58);
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#52525b';
+      ctx.fillText('Tap untuk main lagi', canvas.width / 2, 78);
+      ctx.textAlign = 'left';
+    }
+  
+    function drawIdle() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#d4d4d8';
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + 4);
+      ctx.lineTo(canvas.width, groundY + 4);
+      ctx.stroke();
+  
+      ctx.save();
+      ctx.font = `${player.size}px serif`;
+      ctx.textBaseline = 'bottom';
+      ctx.translate(player.x + player.size / 2, groundY);
+      ctx.scale(-1, 1);
+      ctx.fillText(playerEmoji, -player.size / 2, 2);
+      ctx.restore();
+  
+      ctx.font = '22px serif';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('💻', 240, groundY + 2);
+      ctx.fillText('🎒', 340, groundY + 2);
+      ctx.fillText('🍜', 435, groundY + 2);
+    }
+  
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      jumpOrStart();
+    });
+  
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && document.activeElement === document.body) {
+        e.preventDefault();
+        jumpOrStart();
+      }
+    });
+  
+    drawIdle();
+  </script>
 <body>
 
   <header class="navbar">
