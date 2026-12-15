@@ -149,20 +149,9 @@
 
       <canvas id="runnerCanvas" width="480" height="130"></canvas>
 
-      <!-- Ganti PLAYLIST_ID dengan ID playlist Spotify kamu (playlist harus Public) -->
-      <div class="pixel-window">
-        <div class="pixel-titlebar">
-          <span>imma-music.exe</span>
-          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </div>
-        <iframe
-          class="spotify-embed"
-          src="https://open.spotify.com/embed/playlist/PLAYLIST_ID?utm_source=generator&theme=0"
-          loading="lazy"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          title="Soundtrack for debugging">
-        </iframe>
-      </div>
+      <a class="music-link" href="https://open.spotify.com/playlist/1qGMrLGMf6L13cvMfMQo9V" target="_blank" rel="noopener" aria-label="Buka playlist di Spotify">
+        <canvas id="musicCanvas" width="480" height="130"></canvas>
+      </a>
 
     </section>
 
@@ -568,6 +557,87 @@
     });
 
     drawIdle();
+
+    // ================= PANEL MUSIK (satu vibe dengan game) =================
+    const mCanvas = document.getElementById('musicCanvas');
+    const mctx = mCanvas.getContext('2d');
+    mctx.imageSmoothingEnabled = false;
+
+    // Ganti dengan lagu favoritmu
+    const tracks = [
+      { title: 'been played on a loop',  artist: 'spreadlies' },
+      { title: 'Leave Out All The Rest', artist: 'Linkin Park' },
+      { title: 'Final Masquerade',       artist: 'Linkin Park' },
+      { title: 'Jet Black Heart',        artist: '5 Seconds of Summer' }
+    ];
+
+    const headphoneSprite = makeSprite('🎧', 16, false);
+    const BAR_N = 40;
+    const bars = Array.from({ length: BAR_N }, () => ({ h: 6, target: 6 }));
+    let mFrame = 0, trackIdx = 0, trackStart = 0, mVisible = true;
+
+    function drawMusic() {
+      mctx.clearRect(0, 0, W, H);
+      mFrame++;
+
+      // ganti lagu tiap ~6 detik
+      if (mFrame - trackStart > 360) {
+        trackIdx = (trackIdx + 1) % tracks.length;
+        trackStart = mFrame;
+      }
+      const t = tracks[trackIdx];
+
+      // tanah
+      mctx.fillStyle = DARK;
+      mctx.fillRect(0, groundY, W, 1);
+
+      // headphone goyang ke irama
+      const beat = Math.floor(mFrame / 12) % 2 ? 2 : 0;
+      const sw = headphoneSprite.width * 4;
+      const sh = headphoneSprite.height * 4;
+      mctx.drawImage(headphoneSprite, 14, Math.round(groundY - sh - beat), sw, sh);
+
+      // teks (judul diketik per huruf)
+      const shown = Math.min(t.title.length, Math.floor((mFrame - trackStart) / 2));
+      const cursor = (shown < t.title.length && Math.floor(mFrame / 8) % 2) ? '_' : '';
+      mctx.textAlign = 'left';
+      mctx.textBaseline = 'alphabetic';
+
+      mctx.fillStyle = '#8a8a8a';
+      mctx.font = '11px "Courier New", monospace';
+      mctx.fillText('NOW PLAYING', 100, 26);
+
+      mctx.fillStyle = DARK;
+      mctx.font = 'bold 16px "Courier New", monospace';
+      mctx.fillText(t.title.slice(0, shown) + cursor, 100, 56);
+
+      mctx.fillStyle = '#8a8a8a';
+      mctx.font = '12px "Courier New", monospace';
+      mctx.fillText('by ' + t.artist, 100, 76);
+
+      mctx.textAlign = 'right';
+      mctx.font = '10px "Courier New", monospace';
+      mctx.fillText('SPOTIFY >', W - 6, 14);
+
+      // equalizer piksel
+      if (mFrame % 6 === 0) {
+        bars.forEach(b => { b.target = 3 + Math.floor(Math.random() * 8) * 3; });
+      }
+      mctx.fillStyle = DARK;
+      bars.forEach((b, i) => {
+        b.h += (b.target - b.h) * 0.35;
+        const h = Math.max(3, Math.floor(b.h / 3) * 3);
+        mctx.fillRect(100 + i * 9, groundY - 2 - h, 6, h);
+      });
+    }
+
+    function musicLoop() {
+      if (mVisible && !document.hidden) drawMusic();
+      requestAnimationFrame(musicLoop);
+    }
+
+    new IntersectionObserver(([e]) => { mVisible = e.isIntersecting; }).observe(mCanvas);
+    musicLoop();
   </script>
 </body>
 </html>
