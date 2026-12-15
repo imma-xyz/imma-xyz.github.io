@@ -426,49 +426,18 @@ footer {
   min-width: 0;
 }
 
-.imma-runner-box {
-  margin: 0;
-  border: 1px solid var(--light-gray);
-  padding: 14px 16px 10px;
-  max-width: 100%;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.runner-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: "Courier New", monospace;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #535353;
-  margin-bottom: 8px;
-}
-
-.runner-title {
-  color: #535353;
-}
-
 #runnerCanvas {
   width: 100%;
   height: auto;
   aspect-ratio: 480 / 130;
   display: block;
-  background: transparent;
   cursor: pointer;
   touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   image-rendering: pixelated;
 }
 
-.runner-hint {
-  margin-top: 6px;
-  font-family: "Courier New", monospace;
-  font-size: 11px;
-  color: #8a8a8a;
-  text-align: center;
-}
 /* =========================
    MOBILE
 ========================= */
