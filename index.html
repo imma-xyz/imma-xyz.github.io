@@ -175,9 +175,6 @@
   <script>
     const canvas = document.getElementById('runnerCanvas');
     const ctx = canvas.getContext('2d');
-    const curScoreEl = document.getElementById('curScore');
-    const hiScoreEl = document.getElementById('hiScore');
-    const hintEl = document.getElementById('runnerHint');
     ctx.imageSmoothingEnabled = false;
     
     const W = canvas.width;
@@ -265,8 +262,6 @@
     let checkpoints = [];
     let celebrations = [];
     
-    hiScoreEl.textContent = String(hiScore).padStart(4, '0');
-    
     const groundY = 108;
     const player = {
       x: 115,
@@ -318,6 +313,16 @@
         ctx.fillRect(Math.round(b.x), groundY + b.dy, b.w, 1);
       });
     }
+
+    function drawScore() {
+      const pad = n => String(Math.floor(n)).padStart(4, '0');
+      ctx.fillStyle = DARK;
+      ctx.font = 'bold 12px "Courier New", monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText('HI ' + pad(hiScore) + '  ' + pad(score), W - 6, 6);
+      ctx.textAlign = 'left';
+    }
     
     // ---------- Kontrol ----------
     function jumpOrStart() {
@@ -344,7 +349,6 @@
       player.y = groundY;
       player.vy = 0;
       player.isGrounded = true;
-      hintEl.textContent = 'Tap untuk lompat! Terobos banner 5K, 10K, 15K';
       requestAnimationFrame(update);
     }
     
@@ -497,23 +501,20 @@
       }
     
       // Skor
-      score += 0.18;
-      gameSpeed += 0.0008;
-      const displayScore = Math.floor(score);
-      curScoreEl.textContent = String(displayScore).padStart(4, '0');
-      if (displayScore > hiScore) {
-        hiScore = displayScore;
-        hiScoreEl.textContent = String(hiScore).padStart(4, '0');
-        try { localStorage.setItem('imma_runner_hi', hiScore); } catch (e) {}
-      }
-    
-      requestAnimationFrame(update);
+        score += 0.18;
+        gameSpeed += 0.0008;
+        if (Math.floor(score) > hiScore) {
+          hiScore = Math.floor(score);
+          try { localStorage.setItem('imma_runner_hi', hiScore); } catch (e) {}
+        }
+        drawScore();
+      
+        requestAnimationFrame(update);
     }
     
     function gameOver(hitEmoji) {
       isGameOver = true;
       isPlaying = false;
-      hintEl.textContent = 'Nabrak ' + hitEmoji + '! Tap lagi buat ulang';
     
       ctx.fillStyle = DARK;
       ctx.font = 'bold 16px "Courier New", monospace';
@@ -534,6 +535,7 @@
         const o = obstacleSprites.find(s => s.emoji === e);
         if (o) drawSprite(o.spr, x, groundY);
       });
+      drawScore();
     }
     
     canvas.addEventListener('pointerdown', (e) => {
