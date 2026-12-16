@@ -370,12 +370,14 @@
       const left = Math.round(cp.x - bw / 2);
       const right = left + bw;
       const top = groundY - poleH;
-
+    
+      // tiang
       ctx.fillStyle = DARK;
       ctx.fillRect(left - 2, top, 2, poleH);
       ctx.fillRect(right, top, 2, poleH);
-
+    
       if (!cp.passed) {
+        // banner utuh dengan angka 5K / 10K / dst
         ctx.fillStyle = DARK;
         ctx.fillRect(left, top + 2, bw, bh);
         ctx.fillStyle = BG;
@@ -383,22 +385,34 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(cp.label, Math.round(cp.x), top + 2 + bh / 2 + 1);
-      } else {
-        cp.t = Math.min(1, cp.t + 0.05);
-        cp.wave += 0.3;
-        const half = bw / 2;
-        ctx.fillStyle = DARK;
-        for (let i = 0; i < half; i += 2) {
-          const droop = Math.round((i / half) * cp.t * 12);
-          const off = Math.round(Math.sin(cp.wave + i * 0.25) * 2 * cp.t);
-          ctx.fillRect(left + i, top + 2 + droop + off, 2, bh);        // potongan kiri
-          ctx.fillRect(right - 2 - i, top + 2 + droop - off, 2, bh);   // potongan kanan
-        }
+        ctx.textAlign = 'left';
+        return;
+      }
+    
+      // terbelah: dua potongan menempel di tiang masing-masing,
+      // ujung bebasnya berkibar ke belakang (kiri)
+      cp.t = Math.min(1, cp.t + 0.06);
+      cp.wave += 0.3;
+    
+      const pieceLen = 30;
+      ctx.fillStyle = DARK;
+    
+      for (let i = 0; i < pieceLen; i += 2) {
+        const k = i / pieceLen;                      // 0 di tiang, 1 di ujung bebas
+        const sway = Math.round(Math.sin(cp.wave - i * 0.3) * 4 * k);
+        const lift = Math.round(k * cp.t * 5);
+        const h = bh - Math.round(k * 4);
+    
+        // potongan kiri: dari tiang kiri, memanjang ke kiri
+        ctx.fillRect(left - 2 - i, top + 2 - lift + sway, 2, h);
+    
+        // potongan kanan: dari tiang kanan, memanjang ke kiri menuju celah tengah
+        ctx.fillRect(right - 2 - i, top + 2 - lift - sway, 2, h);
       }
     }
 
     function triggerHore(label) {
-      celebrations.push({ type: 'text', text: 'HORE! ' + label, x: player.x - 6, y: player.y - 50, vy: -0.5, alpha: 1 });
+      celebrations.push({ type: 'text', text: 'YEAY!!', x: player.x - 6, y: player.y - 50, vy: -0.5, alpha: 1 });
       for (let i = 0; i < 20; i++) {
         celebrations.push({
           type: 'confetti',
@@ -526,10 +540,7 @@
       ctx.font = 'bold 16px "Courier New", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText('G A M E   O V E R', W / 2, 52);
-      ctx.font = '11px "Courier New", monospace';
-      ctx.fillStyle = '#8a8a8a';
-      ctx.fillText('TAP UNTUK MAIN LAGI', W / 2, 72);
+      ctx.fillText('G A M E   O V E R', W / 2, 62);
       ctx.textAlign = 'left';
     }
 
