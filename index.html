@@ -411,20 +411,34 @@
       }
     }
 
-    function triggerHore(label) {
-      celebrations.push({ type: 'text', text: 'YEAY!!', x: player.x - 6, y: player.y - 50, vy: -0.5, alpha: 1 });
-      for (let i = 0; i < 20; i++) {
+    function burst(x, y, n, delay) {
+      for (let i = 0; i < n; i++) {
+        const angle = Math.random() * Math.PI * 2;      // segala arah
+        const speed = 1.5 + Math.random() * 5;
+        const w = 2 + Math.floor(Math.random() * 3);    // 2-4 px
+        const h = Math.random() < 0.3 ? w + 2 : w;      // sebagian jadi serpihan panjang
         celebrations.push({
           type: 'confetti',
-          x: player.x + 16,
-          y: player.y - 20,
-          vx: (Math.random() - 0.3) * 4.5,
-          vy: -Math.random() * 4 - 1.5,
-          color: i % 2 ? DARK : LIGHT,
-          size: 3,
-          alpha: 1
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.5,
+          w: w,
+          h: h,
+          color: Math.random() < 0.6 ? DARK : (Math.random() < 0.5 ? LIGHT : '#8a8a8a'),
+          alpha: 1,
+          delay: delay
         });
       }
+    }
+    
+    function triggerHore(label) {
+      celebrations.push({ type: 'text', text: 'YEAY!!', x: player.x - 6, y: player.y - 50, vy: -0.5, alpha: 1 });
+    
+      const cx = player.x + 16, cy = player.y - 24;
+      burst(cx, cy, 70, 0);         // letusan utama
+      burst(cx, cy, 40, 8);         // susulan 1
+      burst(cx - 30, cy - 8, 30, 16); // susulan 2, sedikit bergeser
     }
 
     // ---------- Loop utama ----------
@@ -496,30 +510,33 @@
         if (obs.x < -40) obstacles.splice(i, 1);
       }
 
-      // Selebrasi
-      for (let i = celebrations.length - 1; i >= 0; i--) {
-        const cel = celebrations[i];
-        ctx.globalAlpha = Math.max(0, cel.alpha);
-        if (cel.type === 'text') {
-          cel.y += cel.vy;
-          cel.alpha -= 0.01;
-          ctx.fillStyle = DARK;
-          ctx.font = 'bold 12px "Courier New", monospace';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillText(cel.text, Math.round(cel.x), Math.round(cel.y));
-        } else {
-          cel.x += cel.vx;
-          cel.y += cel.vy;
-          cel.vy += 0.18;
-          cel.alpha -= 0.015;
-          ctx.fillStyle = cel.color;
-          ctx.fillRect(Math.round(cel.x), Math.round(cel.y), cel.size, cel.size);
+        // Selebrasi
+        for (let i = celebrations.length - 1; i >= 0; i--) {
+          const cel = celebrations[i];
+      
+          if (cel.delay > 0) { cel.delay--; continue; }   // tunggu giliran meletus
+      
+          ctx.globalAlpha = Math.max(0, cel.alpha);
+          if (cel.type === 'text') {
+            cel.y += cel.vy;
+            cel.alpha -= 0.01;
+            ctx.fillStyle = DARK;
+            ctx.font = 'bold 12px "Courier New", monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(cel.text, Math.round(cel.x), Math.round(cel.y));
+          } else {
+            cel.x += cel.vx;
+            cel.y += cel.vy;
+            cel.vx *= 0.97;                 // hambatan udara: melambat setelah meletus
+            cel.vy = cel.vy * 0.97 + 0.12;  // lalu jatuh pelan
+            cel.alpha -= 0.005;
+            ctx.fillStyle = cel.color;
+            ctx.fillRect(Math.round(cel.x), Math.round(cel.y), cel.w, cel.h);
+          }
+          ctx.globalAlpha = 1;
+          if (cel.alpha <= 0) celebrations.splice(i, 1);
         }
-        ctx.globalAlpha = 1;
-        if (cel.alpha <= 0) celebrations.splice(i, 1);
-      }
-
       // Skor
       score += 0.18;
       gameSpeed += 0.0008;
